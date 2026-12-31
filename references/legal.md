@@ -7,7 +7,9 @@ Swedish and were written from the laws listed in `legal/sources.ts`. They are a 
 
 1. **Fill in `FACTS` from the audit.** One entry in `processing` for each kind of data (account, customers, orders, files,
    position, payments, support), one in `recipients` for each supplier that gets personal data (`kind` "ai" or "tracking" when it is one), one in `storage` for each
-   thing kept in the browser. Write the way people talk: "E-postadress och lösenord", not "autentiseringsuppgifter".
+   thing kept in the browser. The audit names them, also what the features keep: hearts (`app.favourites.…`), a list in its own
+   order (`app.order.…`), a saved copy. Live position is its own entry in `processing`, and its map gets the map's supplier in
+   `recipients`: the phone asks OpenStreetMap for the pictures. Write the way people talk: "E-postadress och lösenord", not "autentiseringsuppgifter".
 2. **Leave the owner's facts alone.** Company name, organisation number, address and e-mail come from the owner. Use them
    when they stand in the request, otherwise leave them `null`. Never guess them, never take them from another app or an account, and never publish a private address unasked. The number of a
    sole proprietorship is a personal identity number: ask before showing it.

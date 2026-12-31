@@ -1,34 +1,39 @@
 ---
 name: app-foundation
-description: Installs the owner's reusable app foundation in an existing React and Supabase app - round profile menu, light and dark mode, motions, installable and offline support, and Swedish GDPR pages (privacy policy, cookies, terms, processor agreement) built from an audit of that app. Use when someone asks for the app foundation, the foundation package, the legal package, or the same features and legal pages as in their other app.
+description: Installs every feature of the owner's app foundation in an existing React and Supabase app, finished and in use - black and white mode that spreads like ink, buttons to hold before something is removed, a heart that fills for favourites, rows to swipe, fold away and drag, a save button that becomes a bar, a pile of messages, a round profile menu with picture, a home-screen app - and Swedish GDPR pages (privacy policy, cookies, terms, processor agreement) built from an audit of that app. Use when someone asks for the app foundation, the foundation package, "all my features", dark and light mode, hold buttons, the heart, the animations, the legal pages, or the same features as in their other app, even when they do not name the skill.
 ---
 
 # App foundation
 
-Reusable parts taken from a finished Swedish web app and made general: finished code, not a description. Everything
-lands in one folder, `src/foundation/`, with its own `fd-` class names, so it looks like the app it is put in and cannot
-clash with what is there. It works with Tailwind 3 and 4, React 18 and 19, TanStack Router and react-router-dom.
+All the features from a finished Swedish web app, made general: finished code, not a description. Everything lands in one
+folder, `src/foundation/`, with its own `fd-` class names, so it looks like the app it is put in and cannot clash with what
+is there. It works with Tailwind 3 and 4, React 18 and 19, TanStack Router and react-router-dom.
 
-The files are beside this one: `assets/foundation/` (the code), `assets/public/`, `assets/sql/`, `references/` and
-`scripts/audit-app.mjs`. Copy the code as it is; do not write it again from memory.
+The files are beside this one: `assets/foundation/` (the code), `assets/public/`, `assets/server/`, `assets/sql/`,
+`references/` and `scripts/audit-app.mjs`. Copy the code as it is; do not write it again from memory.
 
 ## Rules
 
 The project's own instructions (`AGENTS.md`, `CLAUDE.md`, the project's knowledge) win over this file. Some of them say, for
 example, that migrations may not be written by hand.
 
-1. **The app stays itself.** Keep its name, logo, colours, pages, features and data. Move its navigation into the new
-   menu; lose no link. If two things do the same job (two theme switches, two `<Toaster>`, two menus), keep one and say
-   which. Do not rebuild pages that work.
-2. **Take what fits.** Go through the module table and skip what the app has no use for. Do not invent a use.
-3. **Say nothing that is not true.** The legal pages are read as promises. Every fact comes from the code, the database or
+1. **Everything in table A goes in, and is used.** The owner wants all the features, not a selection. Copied files that no
+   page uses are not features. Leave one out only when the app has no place at all for it, and then name the reason in
+   the report ("the app has no list where anything is removed"). "Not needed", "the old one works" and "more
+   work" are not reasons.
+2. **The app stays itself.** Keep its name, logo, colours, pages, features, texts and data, and do not redo its layout or how
+   things are done. But its small parts are exchanged for the ones here: theme switch, menu, messages, dialogs, delete
+   questions, save buttons, switches, tabs of choices, searches, loading pages, favourites. When two things do the same job, keep
+   the one from here. Move every link into the new menu; lose none.
+3. **Table B only when the app has the need**, because it asks for data, a service or money. Do not invent a need.
+4. **Say nothing that is not true.** The legal pages are read as promises. Every fact comes from the code, the database or
    the owner. An unknown fact stays `null`, and the pages then say that they are a draft.
-4. **The database only grows.** New tables and functions go through the app's own way of changing the schema. Never
+5. **The database only grows.** New tables and functions go through the app's own way of changing the schema. Never
    change or remove existing rows, and never run an erasure with `_confirm => true` without the owner's yes for that
    person.
-5. **Do not ask along the way** about design and order. Choose the sensible option, note it, and put what only the owner can
+6. **Do not ask along the way** about design and order. Choose the sensible option, note it, and put what only the owner can
    answer in the report.
-6. **Nothing goes live on its own.** Work on a branch or in the draft. Do not merge, publish or change a live database
+7. **Nothing goes live on its own.** Work on a branch or in the draft. Do not merge, publish or change a live database
    without the owner's yes: write the migration, leave the part that needs it switched off, and list it in the report.
 
 ## 1. Look at the app first
@@ -37,37 +42,43 @@ Run `node scripts/audit-app.mjs <app>` if you can run scripts. Otherwise search 
 Tailwind version, the form of `--card`, existing theme switch, toaster, menu, service worker, manifest and legal pages;
 every `localStorage`, `sessionStorage` and cookie; every outside service, script and address; every table and column
 with something about a person; files that are uploaded; payments, e-mail, AI, location. Look in the server code and in the
-database too, not only in the pages. Write the list down: steps 2 and 4 build on it.
+database too, not only in the pages. Write the list down: steps 3 and 4 build on it.
+
+Then go through every page of the app with table A beside you and write down, for each feature, the pages and components
+where it goes. Search the code for what is exchanged: `confirm(`, `AlertDialog`, `.delete(`, `<Switch`, `<Tabs`, `isPending`,
+`isLoading`, `Skeleton`, `Loader2`, `type="search"`, `<Table`, `toast(`.
 
 ## 2. Install
 
-1. Copy all of `assets/foundation/` to `src/foundation/`.
+1. Copy all of `assets/foundation/` to `src/foundation/`. The files need each other, so keep them all. Only these can go, and
+   they go when table B says no: `map.tsx` (does not build without `leaflet`), `position.ts`, `chat.tsx`, `device-key.tsx`,
+   `confirm.tsx`, `connections.tsx`, `sign-in.tsx`.
 2. Router: rename `router.tanstack.tsx` or `router.react-router.tsx` to `router.tsx` and remove the other.
 3. Colours: rename `tokens.hsl.css` to `tokens.css` if the app's tokens are bare numbers (`--card: 0 0% 100%`), otherwise
    `tokens.color.css`, and remove the other.
 4. Fill in `app.tsx` (name, short name, language, start page, sign-in page, the app's own logo) and check the path in
    `supabase.ts`.
-5. Install what is missing of `lucide-react`, `sonner`, `@radix-ui/react-popover`, `@tanstack/react-query`, and only for
-   the modules you use: `@radix-ui/react-dialog`, `@radix-ui/react-switch`, `motion`, `embla-carousel-react`. Remove the
-   files of the modules you do not use, but keep the core, which needs each other: `app`, `supabase`, `router`, `cx`, `texts`,
-   `theme`, `theme-toggle`, `button`, `hold-button`, `ui`, `avatar`, `profile-picture`, `menu`, `details`, `toaster`, `auth` and
-   `legal/`. `dialog` needs `press-origin`, and `offline` needs `time`.
+5. Install what is missing of `lucide-react`, `sonner`, `motion`, `embla-carousel-react`, `@tanstack/react-query`,
+   `@radix-ui/react-popover`, `@radix-ui/react-dialog` and `@radix-ui/react-switch`. Only for table B: `leaflet` with
+   `@types/leaflet` (map), `read-excel-file` (Excel).
 6. In the app's main CSS file, first of all but after `@import "tailwindcss"` when that line exists:
    `@import "./foundation/tokens.css"; @import "./foundation/foundation.css";`. Tailwind must read `src/foundation`
    (`content` in Tailwind 3), otherwise it removes the classes.
 7. Dark mode is the class `dark` on `<html>`. Tailwind 4 needs `@custom-variant dark (&:is(.dark *));`, Tailwind 3
    `darkMode: ["class"]`. Put the app's own `.dark { … }` colours inside `@media screen { … }`, so that print is light.
-   If the app has no dark colours, the foundation has its own, but the app's pages must follow: give them dark values too, or
-   leave out the theme switch.
+   An app without dark colours gets them now: give its tokens dark values and exchange fixed colours in its pages
+   (`bg-white`, `text-gray-900`, `#fff`) for the tokens. Dark mode is a feature the owner asked for, not a reason to skip.
 
 The root of the app, TanStack Start (`__root.tsx`):
 
 ```tsx
 import { pwaHead } from "../foundation/install"; // the import also catches the browser's offer to install
 import { registerOfflineSupport } from "../foundation/offline"; // only with the offline module
+import { ErrorPage, NotFoundPage } from "../foundation/error-page";
 import { THEME_SCRIPT } from "../foundation/theme";
 import { Toaster } from "../foundation/toaster";
 const pwa = pwaHead("#ffffff"); // the colour of the header
+// the route: errorComponent: ({ reset }) => <ErrorPage onRetry={reset} />, notFoundComponent: () => <NotFoundPage />
 // head(): add ...pwa.meta and ...pwa.links to what is there
 // <html lang="sv" suppressHydrationWarning>, and first in <head>:
 <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
@@ -75,8 +86,11 @@ const pwa = pwaHead("#ffffff"); // the colour of the header
 useEffect(() => void registerOfflineSupport(), []);
 ```
 
+If a route loads its data in a loader, let `onRetry` also call `router.invalidate()`.
+
 A Vite app with `index.html`: put the text of `THEME_SCRIPT` in a `<script>` first in `<head>`, write the tags from
-`pwaHead` there by hand, and import `./foundation/install` and mount `<Toaster />` in `main.tsx`.
+`pwaHead` there by hand, import `./foundation/install`, mount `<Toaster />` in `main.tsx`, wrap `<Routes>` in
+`<ErrorBoundary>` and give the path `*` the element `<NotFoundPage />`.
 
 The frame around the signed-in pages:
 
@@ -92,29 +106,74 @@ const picture = useProfilePicture(user.id); // needs assets/sql/profile_pictures
 
 The menu is the only navigation: remove the sidebar or the tabs it replaces when every link has moved.
 
-## 3. Modules
+## 3. Put the features in place
 
-| File | What it gives | Good to know |
+### A. In every app
+
+| Feature | Use | Where it goes |
 | --- | --- | --- |
-| `menu.tsx`, `avatar.tsx`, `profile-picture.ts` | Closed menu behind a round button at the top right, profile picture or initials, a pile of faces | The tap that closes the menu never presses what is under it. The picture is shrunk on the phone; the original never leaves it |
-| `theme.ts`, `theme-toggle.tsx` | Light and dark, spreading like ink from the button | Light until someone chooses dark. In `AppMenu`, `CenteredPage` and `LegalPage` already |
-| `ui.tsx`, `button.tsx` | `CenteredPage`, `PageHeader`, `BackLink`, `Panel`, `FoldPanel`, `Notice`, `Pill`, `EmptyState`, `Steps`, `Button` | For new pages. Leave working ones alone |
-| `toaster.tsx`, `details.tsx` | Messages in a pile that opens with a tap, a check that is drawn, a button that leans to the mouse, a heart that fills | `toast` from `sonner` works as before |
-| `dialog.tsx`, `press-origin.ts` | A dialog that grows from the button | With a shadcn dialog: call `growFromPress(el)` in the ref of its content instead |
-| `lists.tsx` | `FoldRows`, `FoldAway`, `SwipeRow`, `SortableRows` | A swipe only shows an action, never does it, and the same action must stand as a button. Read `loadOrder` after the first render on a page the server draws |
-| `hold-button.tsx` | "Hold to remove" | Only as the second step of a removal, never on approve or save |
-| `progress-button.tsx`, `skeleton.tsx`, `switch.tsx`, `segmented.tsx`, `expanding-search.tsx`, `carousel.tsx` | Save button that becomes a bar, loading page that is wiped away, switch, choice with a gliding mark, search that rolls out, cards in depth | `PageSkeleton` is the `pendingComponent` of a route with a loader |
-| `stack-table.tsx`, `csv.ts` | Table that becomes a list on a phone, CSV in and out | The export is safe against formulas and opens in Swedish Excel |
-| `time.ts` | Dates and times in the app's own time zone, whatever the phone says | |
-| `auth.ts` | Sign-in errors in plain words, safe return address, sign-out that also clears the phone, `isSignedOut` | No answer from the server is not the same as signed out |
-| `install.tsx`, `public/manifest.webmanifest` | The app on the home screen, with a guide for the phone in hand | Make the icons from the app's own logo: 192, 512, maskable 512 and `apple-touch-icon` 180, in `public/icons/` |
-| `offline.ts`, `public/sw.js` | One page that opens without a network | Recipe "Offline". Only when there is something people must be able to show or read without a network |
-| `chat.tsx` | "Ask the app" | Recipe "Ask the app" |
-| `legal/` | The legal pages | Step 4 |
+| Black and white mode that spreads like ink from the button | `ThemeToggle` (in `AppMenu`, `CenteredPage` and `LegalPage` already), `THEME_SCRIPT` | Every page, signed out too. On a landing page of its own: in its header. Light until someone chooses dark |
+| Round menu at the top right, closed until it is pressed | `AppShell`, `AppMenu` | Around every signed-in page. The tap that closes it never presses what is under it |
+| Profile picture or initials | `useProfilePicture`, `profile_pictures.sql` | In the menu. The picture is shrunk on the phone; the original never leaves it |
+| Pile of faces that spreads | `AvatarStack` | Where several people belong together: team, members, participants |
+| Hold to remove | `HoldButton` | The second step of **every** removal, revoking and refusal, instead of "Are you sure?". Never on approve, save or anything harmless |
+| Rows that swipe and fold away | `RemovableRows` (swipe, bin, hold and fold in one), or `SwipeRow`, `FoldRows`, `FoldAway` | Every list where a row can be removed or handled. `FoldAway` around a box that disappears with its last row |
+| Heart that fills like a glass | `FavouriteHeart`, `FavouritePicks`, `useFavourites` | On every card or row people come back to: products, customers, places, vehicles, templates. `FavouritePicks` above the search or the long list, so that the usual choice is one tap |
+| Drag into your own order, with a bubble that swings | `SortableRows` with `useOwnOrder` | Lists that are the person's own: vehicles, shortcuts, categories, tasks. Not lists sorted by date |
+| Messages in a pile, with a check that is drawn | `Toaster` | Once in the root, instead of the app's own. `toast` from `sonner` works as before |
+| Dialog that grows from the button | `Dialog` | Every dialog. With a shadcn dialog: call `growFromPress(el)` in the ref of its content instead |
+| Save button that becomes a bar | `ProgressButton` | The main save, send or import button on every form that waits for a server |
+| Loading page that is wiped away | `PageSkeleton` | `pendingComponent` of routes with a loader, and instead of a spinner while a page's query loads |
+| Switch that stretches | `Switch` | Every on/off |
+| Choice with a gliding mark | `Segmented` | Two to four choices on the page: day/week/month, all/mine. Instead of small tabs |
+| Search that rolls out | `ExpandingSearch` | Lists and pages with a search |
+| Button that leans to the mouse | `Magnetic` | The one main button on the landing page |
+| Cards in depth | `DepthCarousel` | The landing page: examples, steps, pictures of the app. Use what the page already has; invent no quotes and no numbers |
+| One big answer in a ring, a day as a strip | `Dial`, `DayBar`, `useNow` | The number people open the app for: left to do, time left, paid of total. `share={null}` when it is not known |
+| Table that becomes a list on a phone | `StackTable` | Every table |
+| CSV that opens right in Excel | `downloadCsv` | On lists people want to take with them |
+| Dates that say "Igår" and "sön 20 dec" | `fmtWhen`, `dayText`, `fmtDuration` | Where the app writes dates and times, in its own time zone whatever the phone says |
+| Headers, panels, notes, empty lists, steps | `PageHeader`, `BackLink`, `Panel`, `FoldPanel`, `Notice`, `Pill`, `EmptyState`, `Steps` | Status words become `Pill`, empty lists `EmptyState`. Whole pages that work are not rebuilt |
+| Error page with "try again", page not found | `ErrorPage`, `NotFoundPage`, `ErrorBoundary` | The root |
+| Sign-in that never loops, sign-out that clears the phone | `signedInUser`, `safeReturnPath`, `authErrorMessage`, `signOutAndForget` | The guard, the sign-in page and every sign-out. `keys` has the favourites and saved copies |
+| On the home screen | `pwaHead`, `InstallApp`, `manifest.webmanifest` | The root, and the panel in the settings. Make the icons from the app's own logo: 192, 512, maskable 512 and `apple-touch-icon` 180, in `public/icons/` |
+| The legal pages | `legal/` | Step 4 |
 
-`references/recipes.md` has what must be fitted to the app's own data: separate companies in one database, a log nobody
-can change, erasure, "confirm that it is you", keys for an iPhone Shortcut, offline, AI answers and live position. The SQL is
-in `assets/sql/`.
+```tsx
+// A list with everything: heart, swipe, hold, fold.
+<FavouritePicks list="customers" label="Favoriter" items={customers} keyOf={(c) => c.id} nameOf={(c) => c.name} onPick={open} />
+<RemovableRows items={customers} keyOf={(c) => c.id} nameOf={(c) => c.name} onRemove={(c) => remove.mutateAsync(c.id)}>
+  {(c) => <><FavouriteHeart list="customers" id={c.id} name={c.name} /> {c.name}</>}
+</RemovableRows>
+// A list to put in order. The order stays in the browser.
+const own = useOwnOrder("cars", cars, (c) => c.id);
+<SortableRows {...own} label="Bilar" nameOf={(c) => c.name}>{(c) => c.name}</SortableRows>
+// Signing out
+signOutAndForget({ signOut: () => supabase.auth.signOut(), forget: () => queryClient.clear(), keys: [favouritesKey("customers")] });
+```
+
+If the app has favourites in its database already, keep that data: use `LiquidHeart` with the app's own save.
+
+Good manners that belong to the features: a swipe only shows an action, never does it, and the same action stands as a
+button. Everything works with a keyboard and with reduced motion. No motion may stand in the way of a tap.
+
+### B. When the app has the need
+
+| Feature | Use | The need |
+| --- | --- | --- |
+| Import from CSV and Excel, with columns matched and errors shown | `ImportFile` | People have the data in a file or a spreadsheet already |
+| A page that opens without a network | `offline.ts`, `SavedCopy`, `public/sw.js` | Something must be shown where there is no coverage: a ticket, a report, a booking |
+| Sign-in, sign-up and new password | `SignInPage`, `NewPasswordPage` | The app has none, or only a bare form |
+| "Confirm that it is you", with an authenticator app | `useConfirm`, `AuthenticatorPanel`, `step_up.sql` | Something hurts if someone else changes it on an unlocked phone |
+| iPhone Shortcut with a personal key | `DeviceKeyPanel`, `device_keys.sql` | One simple thing that people do many times a day |
+| Ask the app (AI) | `AskPanel`, `server/ask.server.ts` | The app has rules or data people ask about, and the owner accepts the cost |
+| Separate companies in one database | `tenancy.sql` | The app has customer companies and no such separation |
+| People who ask to be connected to a company | `MyConnections`, `CompanyConnections`, `connections.sql` | People outside the company work with it |
+| Live position on a map | `useSharePosition`, `usePositions`, `map.tsx`, `live_position.sql` | Work on the road, and the person says yes |
+| A log nobody can change | `audit.sql` | It must be possible to show who changed what |
+| Erasure of a person | `erasure.sql` | Every app with accounts, before the legal pages can say how it is done |
+
+`references/recipes.md` says how each of them is fitted to the app.
 
 ## 4. Legal pages
 
@@ -122,15 +181,23 @@ Read `references/legal.md` and follow it. It is the part that differs most from 
 
 ## 5. Check
 
+- Run `node scripts/audit-app.mjs <app>` again. The part "Features" shows which ones a page really uses. Everything in table A
+  that says NOT USED is either put in now or has a reason that you can write in one sentence.
 - Type check and build pass. Every old link still leads somewhere.
-- At 375 px and on a large screen, in light and dark: nothing scrolls sideways, all text can be read.
+- At 375 px and on a large screen, in black and in white: nothing scrolls sideways, all text can be read.
+- Press each one yourself: the mode button, a heart (still there after a reload, gone after signing out), a short tap on a
+  hold button (nothing happens) and a long one (the row folds away), a swipe, a drag, a save.
 - The menu opens, marks the right page, and closes with a tap outside without pressing anything.
 - `/integritet` and `/villkor` open signed out, and say "Utkast" as long as a fact is missing.
-- Print a page from dark mode: it is light.
-- With reduced motion turned on, everything still works.
+- Print a page from dark mode: it is light. With reduced motion turned on, everything still works.
 
 ## 6. Report to the owner
 
-In plain language and in their language, short: what was added, what was skipped and why, what was replaced, and what only
-they can do. The last list always has the facts the legal pages say are missing. Do not call the app legally compliant:
-say that the texts are a draft that a lawyer should read.
+In plain language and in their language, short:
+
+1. Every feature in table A with the page where it can be seen and tried, one line each.
+2. Those left out, with the one concrete reason for each. From table B only what was added.
+3. What was exchanged or removed.
+4. What only they can do. That list always has the facts the legal pages say are missing.
+
+Do not call the app legally compliant: say that the texts are a draft that a lawyer should read.
