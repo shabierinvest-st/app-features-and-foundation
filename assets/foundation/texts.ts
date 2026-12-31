@@ -142,3 +142,6 @@ const Language = createContext<"sv" | "en">(APP.language);
 /** Wrap the app in this only if people can switch language: `<LanguageProvider value={i18n.language}>`. */
 export const LanguageProvider = Language.Provider;
 export const useTexts = (): Texts => TEXTS[useContext(Language)] ?? TEXTS[APP.language];
+/** For a module that has its own words with it: `const w = useWords(WORDS)`. */
+export const useWords = <T,>(words: Record<"sv" | "en", T>): T =>
+  words[useContext(Language)] ?? words[APP.language];

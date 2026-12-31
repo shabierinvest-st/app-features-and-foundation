@@ -125,6 +125,8 @@ export const FACTS: LegalFacts = {
   supplierAgreement: null,
   transferSafeguard: null,
   erasure: null,
+  // One line for each thing the app keeps in the browser. Also for hearts, "app.favourites.…" ("Det du har sparat med
+  // hjärtat. Försvinner när du loggar ut."), for a list put in order, "app.order.…", and for a saved copy.
   storage: [
     {
       name: "Ljust eller mörkt",

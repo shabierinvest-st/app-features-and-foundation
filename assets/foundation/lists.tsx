@@ -224,6 +224,20 @@ export function arrange<T>(items: readonly T[], keyOf: (item: T) => string, orde
   const at = (item: T) => place.get(keyOf(item)) ?? order.length;
   return [...items].sort((a, b) => at(a) - at(b));
 }
+/**
+ * Everything `SortableRows` needs for a list that remembers its order: `const own = useOwnOrder("cars", cars, (c) => c.id)`
+ * and `<SortableRows {...own} …>`. The saved order is read after the first render, because a server cannot know it.
+ */
+export function useOwnOrder<T>(list: string, items: readonly T[], keyOf: (item: T) => string) {
+  const [order, setOrder] = useState<string[]>([]);
+  useEffect(() => setOrder(loadOrder(list)), [list]);
+  return {
+    items: arrange(items, keyOf, order),
+    keyOf,
+    onOrder: setOrder,
+    onDone: (ids: string[]) => saveOrder(list, ids),
+  };
+}
 /** Moves a row one step up (-1) or down (1). At the end of the list nothing happens. */
 export function moveBy(ids: readonly string[], id: string, step: -1 | 1): string[] {
   const from = ids.indexOf(id);

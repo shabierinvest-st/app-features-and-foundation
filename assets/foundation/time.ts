@@ -98,3 +98,30 @@ export function dayText(ms: number, now: number, language: "sv" | "en" = APP.lan
 /** "20:00" the same day, otherwise "imorgon 07:00". */
 export const fmtWhen = (ms: number, now: number, language?: "sv" | "en"): string =>
   fmtDate(ms) === fmtDate(now) ? fmtTime(ms) : `${dayText(ms, now, language)} ${fmtTime(ms)}`;
+
+/**
+ * A time as people and spreadsheets write it: "2026-12-31 07:05", "31/12/2026 07.05", a Date from Excel or Excel's own
+ * day number. Without a zone it is a clock time in the app's zone. Null when it is not a time.
+ */
+export function readTime(value: unknown): number | null {
+  // A cell from Excel has a clock time and no zone, and comes as if it were UTC.
+  if (value instanceof Date)
+    return Number.isNaN(value.getTime()) ? null : readTime(value.toISOString().slice(0, 16));
+  if (typeof value === "number")
+    return value > 20_000 && value < 80_000
+      ? readTime(new Date(Math.round((value - 25_569) * 86_400) * 1_000))
+      : null;
+  const s = typeof value === "string" ? value.trim() : "";
+  if (/^\d{4}-\d\d-\d\dT.*(Z|[+-]\d\d:?\d\d)$/i.test(s)) {
+    const at = Date.parse(s);
+    return Number.isNaN(at) ? null : at;
+  }
+  const m = /^(\d{1,4})[-/.](\d{1,2})[-/.](\d{1,4})(?:[ T]+(\d{1,2})[:.](\d\d)(?:[:.]\d\d)?)?$/.exec(s);
+  if (!m) return null;
+  const [a, month, c, hour, minute] = m.slice(1).map((n) => Number(n ?? 0)) as [number, number, number, number, number];
+  const [year, day] = m[1]?.length === 4 ? [a, c] : [c, a];
+  if (year < 1900 || hour > 23 || minute > 59) return null;
+  const at = toMs(year, month, day, hour, minute);
+  // The 31st of June would quietly become the 1st of July.
+  return fmtDate(at) === `${year}-${pad(month)}-${pad(day)}` ? at : null;
+}

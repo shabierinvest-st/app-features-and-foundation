@@ -1,3 +1,6 @@
+import type { User } from "@supabase/supabase-js";
+
+import { supabase } from "./supabase";
 import type { Texts } from "./texts";
 
 /**
@@ -42,6 +45,19 @@ export function safeReturnPath(value: unknown, signIn = "/auth"): string | null 
  */
 export const isSignedOut = (status: number | undefined): boolean =>
   status !== undefined && status >= 400 && status < 500 && status !== 429;
+
+/**
+ * For the guard of the signed-in pages: the person, or null when nobody is signed in and the sign-in page is right. No
+ * answer is thrown, so that the page shows an error with "try again" (`ErrorPage`) instead of going round in circles.
+ */
+export async function signedInUser(): Promise<User | null> {
+  const { data, error } = await supabase.auth.getUser();
+  if (data.user) return data.user;
+  if (error && !isSignedOut(error.status)) throw error;
+  // The refused session must go first, otherwise the sign-in page finds it and sends the person straight back.
+  await supabase.auth.signOut({ scope: "local" });
+  return null;
+}
 
 /**
  * Signs out and forgets what this phone has saved about the person. The saved things go first, so that they are gone
