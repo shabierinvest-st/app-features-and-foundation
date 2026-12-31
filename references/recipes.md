@@ -126,13 +126,15 @@ two then share gets a policy that asks `my_connected_company_ids()`. Either one 
 
 ## Live position: `live_position.sql`, `position.ts`, `map.tsx`
 
-Only when the person has turned it on, for one company at a time, while the work is going on.
+Only when the person has turned it on, for one company at a time, while the work is going on. For people who are connected to the
+company and not members of it, run `live_position_connections.sql` last.
 
 1. The person: a `Switch` per company that calls `sharePosition(companyId, on)` and moves only when the database has answered.
 2. While the work is going on: `const status = useSharePosition(sharesWithSomeone && working)`. Show the status where the person
    sees it. A web page can not follow anyone when the phone is locked; say so.
-3. The company: `usePositions()` every minute, names from the app's own data, and the map, loaded only where it is shown:
-   `const PointMap = lazy(() => import("../foundation/map"));`.
+3. The company: `usePositions()` every minute, and the map, loaded only where it is shown:
+   `const PointMap = lazy(() => import("../foundation/map"));`. The names come from the app's own data:
+   `points={positions.map((p) => ({ id: p.userId, name: nameOf(p.userId), lat: p.lat, lng: p.lng }))}`.
 4. Call `stop_position()` where the work ends, best from a trigger.
 5. Legal: position in `processing`, with consent as the basis unless the owner has another, and OpenStreetMap in `recipients`. For
    employees, read "Data about employees" in `legal.md` first.
