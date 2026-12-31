@@ -1,0 +1,39 @@
+/*
+ * Save as tokens.css when the app's own tokens are whole colours, such as `--card: oklch(1 0 0)` (Tailwind 4 with
+ * shadcn/ui), or when it has none. Everything in this folder takes its colours from here, so it looks like the app.
+ * The value after the comma is used only when the app lacks that token.
+ */
+@layer base {
+  :root {
+    --fd-background: var(--background, oklch(0.97 0.005 255));
+    --fd-foreground: var(--foreground, oklch(0.21 0.035 260));
+    --fd-card: var(--card, oklch(1 0 0));
+    --fd-popover: var(--popover, oklch(1 0 0));
+    --fd-primary: var(--primary, oklch(0.29 0.08 259));
+    --fd-primary-foreground: var(--primary-foreground, oklch(0.985 0.003 250));
+    --fd-muted: var(--muted, oklch(0.955 0.005 255));
+    --fd-muted-foreground: var(--muted-foreground, oklch(0.47 0.03 258));
+    --fd-accent: var(--accent, oklch(0.94 0.015 255));
+    --fd-accent-foreground: var(--accent-foreground, oklch(0.28 0.06 258));
+    --fd-border: var(--border, oklch(0.905 0.008 255));
+    --fd-input: var(--input, oklch(0.87 0.01 255));
+    --fd-ring: var(--ring, oklch(0.55 0.1 258));
+  }
+  @media screen {
+    .dark {
+      --fd-background: var(--background, oklch(0.165 0.03 262));
+      --fd-foreground: var(--foreground, oklch(0.95 0.008 255));
+      --fd-card: var(--card, oklch(0.213 0.037 262));
+      --fd-popover: var(--popover, oklch(0.235 0.04 262));
+      --fd-primary: var(--primary, oklch(0.89 0.035 257));
+      --fd-primary-foreground: var(--primary-foreground, oklch(0.21 0.05 260));
+      --fd-muted: var(--muted, oklch(0.262 0.037 261));
+      --fd-muted-foreground: var(--muted-foreground, oklch(0.745 0.028 257));
+      --fd-accent: var(--accent, oklch(0.3 0.052 260));
+      --fd-accent-foreground: var(--accent-foreground, oklch(0.93 0.015 255));
+      --fd-border: var(--border, oklch(0.36 0.035 260));
+      --fd-input: var(--input, oklch(0.44 0.04 259));
+      --fd-ring: var(--ring, oklch(0.7 0.1 257));
+    }
+  }
+}

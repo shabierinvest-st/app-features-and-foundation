@@ -1,0 +1,21 @@
+/*
+ * Save as tokens.css when the app's own tokens are bare HSL numbers, such as `--card: 0 0% 100%` (Tailwind 3 with
+ * shadcn/ui). Everything in this folder takes its colours from here, so it looks like the app.
+ */
+@layer base {
+  :root {
+    --fd-background: hsl(var(--background));
+    --fd-foreground: hsl(var(--foreground));
+    --fd-card: hsl(var(--card));
+    --fd-popover: hsl(var(--popover));
+    --fd-primary: hsl(var(--primary));
+    --fd-primary-foreground: hsl(var(--primary-foreground));
+    --fd-muted: hsl(var(--muted));
+    --fd-muted-foreground: hsl(var(--muted-foreground));
+    --fd-accent: hsl(var(--accent));
+    --fd-accent-foreground: hsl(var(--accent-foreground));
+    --fd-border: hsl(var(--border));
+    --fd-input: hsl(var(--input));
+    --fd-ring: hsl(var(--ring));
+  }
+}
